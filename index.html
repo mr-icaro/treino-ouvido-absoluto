@@ -82,6 +82,41 @@
   .small{font-size:.8rem; color:var(--muted)}
   .history-list{font-size:.85rem; color:var(--muted); margin-top:8px; max-height:160px; overflow:auto}
   .history-list div{padding:3px 0; border-bottom:1px dashed #232838}
+  /* ===== Rodapé ===== */
+.rodape{
+  display:flex;
+  flex-direction:column;      /* empilha em coluna */
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:28px;
+  padding:18px 12px;
+  border-top:1px solid #2a2f42;
+  font-size:.8rem;
+  color:var(--muted);
+  text-align:center;
+  width:100%;
+}
+.rodape-instagram{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:600;
+  transition:.15s;
+  order:1;                    /* Instagram em cima */
+}
+.rodape-instagram:hover{ color:var(--accent2); }
+.rodape-instagram svg{ flex-shrink:0; }
+.rodape-texto{
+  font-size:.75rem;
+  color:var(--muted);
+  order:2;                    /* texto embaixo */
+  display:block;
+  width:100%;
+}
 </style>
 </head>
 <body>
