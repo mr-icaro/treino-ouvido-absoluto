@@ -14,7 +14,7 @@
     margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
     background:radial-gradient(1200px 600px at 50% -10%,#242a44,#12141c 60%);
     color:var(--text); min-height:100vh; display:flex; justify-content:center;
-    padding:24px 16px;
+    padding:64px 16px 24px;
   }
   .app{width:100%; max-width:640px}
   h1{font-size:1.4rem; text-align:center; margin:0 0 4px}
@@ -132,8 +132,21 @@
   cursor:pointer;
   backdrop-filter:blur(6px);
   transition:.15s;
+  max-width:calc(100vw - 28px);
 }
 .btn-home:hover{ border-color:var(--accent); color:var(--accent); }
+
+/* No celular, o botão fica dentro do fluxo, acima do h1 */
+@media (max-width:520px){
+  body{ padding-top:16px; }              /* não precisa mais do espaço extra */
+  .btn-home{
+    position:static;                     /* deixa de ser fixo */
+    display:inline-block;
+    margin-bottom:12px;
+    width:auto;
+  }
+  .app{ display:flex; flex-direction:column; }
+  }
 </style>
 </head>
 <body>
