@@ -117,32 +117,66 @@
   display:block;
   width:100%;
 }
+.btn-home{
+  position:fixed;
+  top:14px;
+  left:14px;
+  z-index:100;
+  background:rgba(28,31,43,.9);
+  border:1px solid #2f3550;
+  color:var(--text);
+  border-radius:10px;
+  padding:8px 14px;
+  font-size:.85rem;
+  font-weight:600;
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+  transition:.15s;
+}
+.btn-home:hover{ border-color:var(--accent); color:var(--accent); }
 </style>
 </head>
 <body>
 <div class="app">
+<div class="app">
+  <button class="btn-home" id="homeBtn" title="Voltar ao início">⌂ Início</button>
   <h1>🎧 Treino de Ouvido Absoluto por Icaro Blues</h1>
   <p class="sub">Tessitura C2 → C6</p>
 
   <!-- CONFIG / RELATÓRIO INICIAL -->
   <div class="card" id="setupCard">
-    <div class="row" style="margin-bottom:12px">
-      <div style="flex:1; min-width:140px">
-        <label for="level">Nível</label>
-        <select id="level">
-          <option value="easy">Fácil (2 alternativas)</option>
-          <option value="hard">Difícil (radio com todas)</option>
-        </select>
-      </div>
-      <div style="flex:1; min-width:140px; display:none"> <!-- Remover.o display:none futuramente -->
-        <label for="sheetUrl">URL do Apps Script (opcional)</label>
-        <input type="url" id="sheetUrl" placeholder="https://script.google.com/...">
-      </div>
+		<div class="row" style="margin-bottom:12px">
+		  <div style="flex:1; min-width:140px">
+			<label for="level">Nível</label>
+			<select id="level">
+			  <option value="easy">Fácil (2 alternativas)</option>
+			  <option value="hard">Difícil (12 alternativas)</option>
+			</select>
+		  </div>
+		  <div style="flex:1; min-width:100px">
+			<label for="qty">Quantidade de Perguntas</label>
+			<select id="qty">
+			  <option value="5">2</option>
+			  <option value="5">5</option>
+			  <option value="10" selected>10</option>
+			  <option value="15">15</option>
+			  <option value="20">20</option>
+			  <option value="30">30</option>
+			  <option value="40">40</option>
+			  <option value="50">50</option>
+			  
+			</select>
+		  </div>
+		  <div style="flex:1; min-width:140px; display:none" id="sheetUrlWrap">
+			<label for="sheetUrl">URL do Apps Script (opcional)</label>
+			<input type="url" id="sheetUrl" placeholder="https://script.google.com/...">
+		  </div>
+	</div>
     </div>
     <div class="small" style="margin-bottom:12px">
       Relatório inicial: <b id="initialReport">0 acertos / 0 alternativas</b>
     </div>
-    <button class="big" id="startBtn">Iniciar treino (10 tentativas)</button>
+    <button class="big" id="startBtn">Iniciar treino</button>
     <p class="warn hidden" id="sheetWarn">Preencha a URL do Apps Script para enviar os erros ao Google Sheets.</p>
   </div>
 
@@ -260,7 +294,7 @@ function playMidi(midi, duration=1.4){
 /* ============================================================
    ESTADO DO JOGO
    ============================================================ */
-const TOTAL_ATTEMPTS = 10;
+let TOTAL_ATTEMPTS = 10;
 const state = {
   level: "easy",
   attempt: 0,
@@ -282,7 +316,7 @@ function hide(el){ el.classList.add("hidden"); }
 
 function updateInitialReport(){
   const totalAtt = state.attempt; // tentativas respondidas
-  $("initialReport").textContent = `${state.score} acertos / ${totalAtt} alternativas`;
+  $("initialReport").textContent = `${state.score} acertos / ${totalAtt} alternativas (de ${TOTAL_ATTEMPTS})`;
 }
 
 /* ============================================================
@@ -290,6 +324,7 @@ function updateInitialReport(){
    ============================================================ */
 $("startBtn").addEventListener("click", () => {
   state.level = $("level").value;
+  TOTAL_ATTEMPTS = parseInt($("qty").value, 10) || 10; 
   state.attempt = 0;
   state.score = 0;
   state.wrongLog = [];
@@ -579,6 +614,30 @@ $("restartBtn").addEventListener("click", ()=>{
   hide($("resultCard"));
   show($("setupCard"));
   $("startBtn").click();
+});
+/* ============================================================
+   BOTÃO INÍCIO (volta à tela de configuração)
+   ============================================================ */
+$("homeBtn").addEventListener("click", () => {
+  // Se estiver no meio de um jogo, pergunta se quer desistir
+  const gameCard = $("gameCard");
+  const inGame = !gameCard.classList.contains("hidden");
+  if(inGame){
+    const ok = confirm("Desistir do treino atual e voltar ao início?");
+    if(!ok) return;
+  }
+  // Reseta estado visual
+  hide($("gameCard"));
+  hide($("resultCard"));
+  show($("setupCard"));
+  state.attempt = 0;
+  state.score = 0;
+  state.wrongLog = [];
+  state.history = [];
+  $("scoreNum").textContent = "0";
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  updateInitialReport();
 });
 </script>
 </body>
