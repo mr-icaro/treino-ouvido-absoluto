@@ -1,73 +1,531 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cavaquinho Teoria - Estudo</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino de Ouvido Absoluto</title>
+<style>
+  :root{
+    --bg:#12141c; --card:#1c1f2b; --accent:#5b8cff; --accent2:#7c5bff;
+    --ok:#2ecc71; --err:#e74c3c; --text:#e8eaf2; --muted:#9aa0b4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#242a44,#12141c 60%);
+    color:var(--text); min-height:100vh; display:flex; justify-content:center;
+    padding:24px 16px;
+  }
+  .app{width:100%; max-width:640px}
+  h1{font-size:1.4rem; text-align:center; margin:0 0 4px}
+  .sub{text-align:center; color:var(--muted); font-size:.85rem; margin-bottom:20px}
+  .card{
+    background:var(--card); border:1px solid #2a2f42; border-radius:16px;
+    padding:20px; margin-bottom:16px; box-shadow:0 10px 30px rgba(0,0,0,.3);
+  }
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .row.between{justify-content:space-between}
+  label{font-size:.9rem; color:var(--muted)}
+  select, input[type=url]{
+    background:#0f1220; color:var(--text); border:1px solid #2f3550;
+    border-radius:10px; padding:9px 10px; font-size:.95rem; width:100%;
+  }
+  button{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; border:none; border-radius:12px; padding:12px 18px;
+    font-size:1rem; font-weight:600; cursor:pointer; transition:.15s;
+  }
+  button:hover{filter:brightness(1.12)}
+  button:disabled{opacity:.45; cursor:not-allowed; filter:none}
+  button.ghost{
+    background:transparent; border:1px solid #3a4160; color:var(--text);
+    font-weight:500;
+  }
+  .big{width:100%; padding:16px; font-size:1.1rem}
+  .status{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:.9rem; color:var(--muted); margin-bottom:14px;
+  }
+  .status b{color:var(--text)}
+  .options{display:grid; gap:10px; margin-top:16px}
+  .options.easy{grid-template-columns:1fr 1fr}
+  .opt{
+    background:#0f1220; border:1.5px solid #2f3550; color:var(--text);
+    border-radius:12px; padding:16px; font-size:1.15rem; font-weight:600;
+    cursor:pointer; transition:.15s; text-align:center;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent); background:#151a2e}
+  .opt.correct{border-color:var(--ok); background:rgba(46,204,113,.15)}
+  .opt.wrong{border-color:var(--err); background:rgba(231,76,60,.15)}
+  .opt:disabled{cursor:default}
+  .radio-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(70px,1fr));
+    gap:8px; margin-top:16px;
+  }
+  .radio-grid label{
+    display:flex; align-items:center; gap:6px; background:#0f1220;
+    border:1.5px solid #2f3550; border-radius:10px; padding:8px 10px;
+    cursor:pointer; font-size:.9rem; color:var(--text);
+  }
+  .radio-grid label:hover{border-color:var(--accent)}
+  .radio-grid input{accent-color:var(--accent)}
+  .radio-grid label.correct{border-color:var(--ok); background:rgba(46,204,113,.15)}
+  .radio-grid label.wrong{border-color:var(--err); background:rgba(231,76,60,.15)}
+  .feedback{margin-top:14px; text-align:center; font-weight:600; min-height:24px}
+  .feedback.ok{color:var(--ok)}
+  .feedback.err{color:var(--err)}
+  .report{font-size:.9rem; line-height:1.7}
+  .report .line{display:flex; justify-content:space-between; border-bottom:1px dashed #2a2f42; padding:6px 0}
+  .badge{background:#2a2f42; border-radius:8px; padding:2px 8px; font-size:.8rem; color:var(--muted)}
+  .hidden{display:none !important}
+  .warn{color:#f1c40f; font-size:.8rem; margin-top:8px}
+  .small{font-size:.8rem; color:var(--muted)}
+  .history-list{font-size:.85rem; color:var(--muted); margin-top:8px; max-height:160px; overflow:auto}
+  .history-list div{padding:3px 0; border-bottom:1px dashed #232838}
+</style>
 </head>
 <body>
-    <div id="app">
-        <!-- Tela Inicial -->
-        <section id="tela-inicio" class="tela ativa">
-            <h1>🎸 Teoria Musical para Cavaquinho</h1>
-            <p class="subtitulo">Vamos exercitar o conhecimento musical</p>
+<div class="app">
+  <h1>🎧 Treino de Ouvido Absoluto</h1>
+  <p class="sub">C2 → C6 · todas as notas com acidentes (X#/Yb)</p>
 
-            <div class="campo">
-                <label for="nome-aluno">Seu nome:</label>
-                <input type="text" id="nome-aluno" placeholder="Digite seu nome" required>
-            </div>
+  <!-- CONFIG / RELATÓRIO INICIAL -->
+  <div class="card" id="setupCard">
+    <div class="row" style="margin-bottom:12px">
+      <div style="flex:1; min-width:140px">
+        <label for="level">Nível</label>
+        <select id="level">
+          <option value="easy">Fácil (2 alternativas)</option>
+          <option value="hard">Difícil (radio com todas)</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:140px">
+        <label for="sheetUrl">URL do Apps Script (opcional)</label>
+        <input type="url" id="sheetUrl" placeholder="https://script.google.com/...">
+      </div>
+    </div>
+    <div class="small" style="margin-bottom:12px">
+      Relatório inicial: <b id="initialReport">0 acertos / 0 alternativas</b>
+    </div>
+    <button class="big" id="startBtn">Iniciar treino (10 tentativas)</button>
+    <p class="warn hidden" id="sheetWarn">Preencha a URL do Apps Script para enviar os erros ao Google Sheets.</p>
+  </div>
 
-            <div class="campo">
-                <label for="nivel">Nível:</label>
-                <select id="nivel">
-                    <option value="iniciante">Iniciante (Escala Cromática e Braço)</option>
-                    <!-- Futuramente: <option value="intermediario">Intermediário (Escala Maior e Acordes)</option> -->
-                </select>
-            </div>
-
-            <button id="btn-comecar" class="btn-primario">Começar Estudo</button>
-        </section>
-
-        <!-- Tela do Quiz -->
-        <section id="tela-quiz" class="tela">
-            <div class="quiz-header">
-                <span id="info-aluno"></span>
-                <span id="placar">Acertos: 0 | Erros: 0</span>
-            </div>
-
-            <!-- Barra de progresso -->
-            <div class="progresso-container">
-                <div class="progresso-barra" id="progresso-barra"></div>
-            </div>
-
-            <!-- Corpo do quiz -->
-            <div class="quiz-corpo">
-                <div id="legenda-referencia" class="legenda">
-                    <strong>Naturais:</strong> C=Dó | D=Ré | E=Mi | F=Fá | G=Sol | A=Lá | B=Si
-                    <span class="legenda-enarmonia">
-                        <strong>Acidentes:</strong> C#=Dó sustenido | Db=Ré bemol | D#=Ré sustenido | Eb=Mi bemol |
-                        F#=Fá sustenido | Gb=Sol bemol | G#=Sol sustenido | Ab=Lá bemol | A#=Lá sustenido | Bb=Si bemol
-                    </span>
-                </div>
-                <h2 id="pergunta-texto">Carregando pergunta...</h2>
-                <div id="opcoes-container"></div>
-                <div id="feedback" class="feedback"></div>
-            </div>
-
-            <!-- Botão Próxima: fora do quiz-corpo, mas dentro da tela-quiz -->
-            <button id="btn-proxima" class="btn-primario" style="display:none;">Próxima Pergunta</button>
-        </section>
-
-        <!-- Tela de Resultado -->
-        <section id="tela-resultado" class="tela">
-            <h2>📊 Sessão Concluída!</h2>
-            <p id="resumo-resultado"></p>
-            <button id="btn-reiniciar" class="btn-secundario">Nova Sessão</button>
-            <p class="nota-pequena">Seus dados foram enviados para acompanhamento.</p>
-        </section>
+  <!-- JOGO -->
+  <div class="card hidden" id="gameCard">
+    <div class="status">
+      <span>Tentativa <b id="attemptNum">1</b>/10</span>
+      <span>Acertos: <b id="scoreNum">0</b></span>
     </div>
 
-    <script src="script.js"></script>
+    <button class="big" id="playBtn">▶ Ouvir nota</button>
+    <button class="ghost" id="repeatBtn" style="width:100%;margin-top:10px">🔁 Repetir nota</button>
+
+    <div id="optionsEasy" class="options easy hidden"></div>
+
+    <div id="optionsHard" class="hidden">
+      <div class="radio-grid" id="radioGrid"></div>
+      <button id="confirmHard" style="width:100%;margin-top:14px">Confirmar</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="card hidden" id="resultCard">
+    <h2 style="margin-top:0;font-size:1.15rem">Relatório final</h2>
+    <div class="report" id="finalReport"></div>
+    <div id="historyWrap">
+      <p class="small" style="margin-bottom:0">Erros registrados:</p>
+      <div class="history-list" id="historyList"></div>
+    </div>
+    <button class="big" id="restartBtn" style="margin-top:16px">Jogar novamente</button>
+    <button class="ghost" id="sendBtn" style="width:100%;margin-top:10px">☁ Enviar erros ao Google Sheets</button>
+    <div class="feedback" id="sendFeedback"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NOTAS: C2 .. C6 com todos os acidentes
+   Representação: X#/Yb (ex.: C#/Db). Notas naturais só o nome.
+   ============================================================ */
+const NOTE_NAMES = ["C","C#/Db","D","D#/Eb","E","F","F#/Gb","G","G#/Ab","A","A#/Bb","B"];
+
+// Frequência base: C2 = 65.4064 Hz (MIDI 36)
+const C2_FREQ = 65.4064;
+function midiToFreq(midi){ return 440 * Math.pow(2,(midi-69)/12); }
+// MIDI de C2 = 36; C6 = 84. Então midi vai de 36 a 84.
+function noteLabelFromMidi(midi){
+  const pc = ((midi % 12) + 12) % 12;
+  return NOTE_NAMES[pc];
+}
+// Constrói pool de MIDI 36..84 (C2 a C6)
+const MIDI_POOL = [];
+for(let m=36; m<=84; m++) MIDI_POOL.push(m);
+
+/* ============================================================
+   ÁUDIO
+   ============================================================ */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playMidi(midi, duration=1.4){
+  const ctx = ensureAudio();
+  const freq = midiToFreq(midi);
+  const now = ctx.currentTime;
+
+  // Envelope suave + leve harmônico para timbre de piano-ish
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0, now);
+  master.gain.linearRampToValueAtTime(0.35, now + 0.02);
+  master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  master.connect(ctx.destination);
+
+  const osc1 = ctx.createOscillator();
+  osc1.type = "triangle";
+  osc1.frequency.setValueAtTime(freq, now);
+
+  const osc2 = ctx.createOscillator();
+  osc2.type = "sine";
+  osc2.frequency.setValueAtTime(freq*2, now);
+  const g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.12, now);
+  g2.gain.exponentialRampToValueAtTime(0.0001, now + duration*0.6);
+
+  osc1.connect(master);
+  osc2.connect(g2); g2.connect(master);
+
+  osc1.start(now); osc2.start(now);
+  osc1.stop(now + duration); osc2.stop(now + duration);
+}
+
+/* ============================================================
+   ESTADO DO JOGO
+   ============================================================ */
+const TOTAL_ATTEMPTS = 10;
+const state = {
+  level: "easy",
+  attempt: 0,
+  score: 0,
+  currentMidi: null,
+  answered: false,
+  wrongLog: [],        // registros de erros p/ Google Sheets
+  playedAt: null,
+  history: []          // p/ exibir erros na tela
+};
+
+const $ = id => document.getElementById(id);
+
+/* ============================================================
+   UI HELPERS
+   ============================================================ */
+function show(el){ el.classList.remove("hidden"); }
+function hide(el){ el.classList.add("hidden"); }
+
+function updateInitialReport(){
+  const totalAtt = state.attempt; // tentativas respondidas
+  $("initialReport").textContent = `${state.score} acertos / ${totalAtt} alternativas`;
+}
+
+/* ============================================================
+   INÍCIO
+   ============================================================ */
+$("startBtn").addEventListener("click", () => {
+  state.level = $("level").value;
+  state.attempt = 0;
+  state.score = 0;
+  state.wrongLog = [];
+  state.history = [];
+  updateInitialReport();
+
+  hide($("setupCard"));
+  hide($("resultCard"));
+  show($("gameCard"));
+
+  // reset UI
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("scoreNum").textContent = "0";
+  $("repeatBtn").disabled = true;
+
+  if(state.level === "easy"){
+    show($("optionsEasy"));
+    hide($("optionsHard"));
+    $("optionsEasy").innerHTML = "";
+  } else {
+    hide($("optionsEasy"));
+    show($("optionsHard"));
+    buildRadioGrid();
+  }
+  $("playBtn").disabled = false;
+  $("playBtn").textContent = "▶ Ouvir nota";
+
+  nextRound();
+});
+
+/* ============================================================
+   RODADA
+   ============================================================ */
+function nextRound(){
+  if(state.attempt >= TOTAL_ATTEMPTS){
+    return endGame();
+  }
+  state.answered = false;
+  state.currentMidi = MIDI_POOL[Math.floor(Math.random()*MIDI_POOL.length)];
+  state.playedAt = null;
+
+  $("attemptNum").textContent = state.attempt + 1;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("repeatBtn").disabled = true;
+  $("playBtn").disabled = false;
+  $("playBtn").textContent = "▶ Ouvir nota";
+
+  // Limpa marcações de resposta
+  document.querySelectorAll(".opt, .radio-grid label").forEach(el=>{
+    el.classList.remove("correct","wrong");
+  });
+  document.querySelectorAll(".opt").forEach(el=>{ el.disabled = false; });
+  document.querySelectorAll(".radio-grid input").forEach(el=>{ el.checked = false; el.disabled = false; });
+  const confirmBtn = $("confirmHard");
+  confirmBtn.disabled = false;
+
+  if(state.level === "easy"){
+    renderEasyOptions();
+  } else {
+    // reseta radio grid
+    buildRadioGrid();
+  }
+}
+
+/* ---------- FÁCIL: 2 alternativas ---------- */
+function renderEasyOptions(){
+  const correctLabel = noteLabelFromMidi(state.currentMidi);
+  // Sorteia uma alternativa errada (nota diferente, nome diferente)
+  let wrongMidi;
+  do {
+    wrongMidi = MIDI_POOL[Math.floor(Math.random()*MIDI_POOL.length)];
+  } while (noteLabelFromMidi(wrongMidi) === correctLabel);
+
+  const options = [
+    {label: correctLabel, midi: state.currentMidi, correct: true},
+    {label: noteLabelFromMidi(wrongMidi), midi: wrongMidi, correct: false}
+  ].sort(()=>Math.random()-0.5);
+
+  const wrap = $("optionsEasy");
+  wrap.innerHTML = "";
+  options.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = opt.label;
+    b.dataset.correct = opt.correct ? "1" : "0";
+    b.dataset.midi = opt.midi;
+    b.addEventListener("click", ()=>{
+      if(state.answered) return;
+      state.answered = true;
+      wrap.querySelectorAll(".opt").forEach(x=>x.disabled = true);
+      handleAnswer(opt.correct, b, null);
+    });
+    wrap.appendChild(b);
+  });
+}
+
+/* ---------- DIFÍCIL: radio com todas ---------- */
+function buildRadioGrid(){
+  const grid = $("radioGrid");
+  grid.innerHTML = "";
+  NOTE_NAMES.forEach((name, idx)=>{
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "noteRadio";
+    input.value = name;
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(name));
+    grid.appendChild(label);
+  });
+  $("confirmHard").disabled = false;
+}
+
+$("confirmHard").addEventListener("click", ()=>{
+  if(state.answered) return;
+  const selected = document.querySelector('input[name="noteRadio"]:checked');
+  if(!selected){
+    $("feedback").textContent = "Selecione uma nota antes de confirmar.";
+    $("feedback").className = "feedback err";
+    return;
+  }
+  state.answered = true;
+  const correctLabel = noteLabelFromMidi(state.currentMidi);
+  const isCorrect = selected.value === correctLabel;
+
+  // marca visual
+  document.querySelectorAll(".radio-grid label").forEach(l=>{
+    const inp = l.querySelector("input");
+    inp.disabled = true;
+    if(inp.value === correctLabel) l.classList.add("correct");
+    else if(inp.checked) l.classList.add("wrong");
+  });
+  $("confirmHard").disabled = true;
+  handleAnswer(isCorrect, null, selected.value);
+});
+
+/* ============================================================
+   RESPOSTA
+   ============================================================ */
+function handleAnswer(isCorrect, btnEl, hardSelectedLabel){
+  const correctLabel = noteLabelFromMidi(state.currentMidi);
+
+  if(isCorrect){
+    state.score++;
+    $("scoreNum").textContent = state.score;
+    $("feedback").textContent = "✔ Correto!";
+    $("feedback").className = "feedback ok";
+  } else {
+    $("feedback").textContent = `✘ Errado. A nota era ${correctLabel}.`;
+    $("feedback").className = "feedback err";
+
+    // marca botão fácil se houver
+    if(btnEl){
+      btnEl.classList.add("wrong");
+      document.querySelectorAll("#optionsEasy .opt").forEach(b=>{
+        if(b.dataset.correct === "1") b.classList.add("correct");
+      });
+    }
+
+    // registra erro
+    const wrong = {
+      attempt: state.attempt + 1,
+      correct: correctLabel,
+      chosen: hardSelectedLabel || (btnEl ? btnEl.textContent : ""),
+      level: state.level,
+      timestamp: new Date().toISOString()
+    };
+    state.wrongLog.push(wrong);
+    state.history.push(wrong);
+  }
+
+  state.attempt++;
+  updateInitialReport();
+
+  // Habilita repetir apenas após ouvir? Já ouviu para responder.
+  $("repeatBtn").disabled = false;
+
+  // Próxima rodada após pequeno delay
+  setTimeout(()=>{
+    if(state.attempt >= TOTAL_ATTEMPTS){
+      endGame();
+    } else {
+      nextRound();
+    }
+  }, 1100);
+}
+
+/* ============================================================
+   BOTÕES DE ÁUDIO
+   ============================================================ */
+function playCurrent(){
+  if(state.currentMidi == null) return;
+  playMidi(state.currentMidi);
+  if(!state.playedAt) state.playedAt = new Date();
+  $("repeatBtn").disabled = false;
+}
+$("playBtn").addEventListener("click", playCurrent);
+$("repeatBtn").addEventListener("click", playCurrent);
+
+/* ============================================================
+   FIM DE JOGO
+   ============================================================ */
+function endGame(){
+  hide($("gameCard"));
+  show($("resultCard"));
+
+  const total = TOTAL_ATTEMPTS;
+  const erros = total - state.score;
+
+  $("finalReport").innerHTML = `
+    <div class="line"><span>Nível</span><b>${state.level === "easy" ? "Fácil" : "Difícil"}</b></div>
+    <div class="line"><span>Acertos</span><b>${state.score} / ${total}</b></div>
+    <div class="line"><span>Erros</span><b>${erros}</b></div>
+    <div class="line"><span>Alternativas respondidas</span><b>${state.attempt}</b></div>
+    <div class="line"><span>Aproveitamento</span><b>${Math.round((state.score/total)*100)}%</b></div>
+  `;
+
+  const list = $("historyList");
+  list.innerHTML = "";
+  if(state.wrongLog.length === 0){
+    list.innerHTML = '<div>Nenhum erro. Parabéns! 🎉</div>';
+  } else {
+    state.wrongLog.forEach(w=>{
+      const d = document.createElement("div");
+      d.textContent = `#${w.attempt} — você: ${w.chosen} | correto: ${w.correct}`;
+      list.appendChild(d);
+    });
+  }
+
+  $("sendFeedback").textContent = "";
+  $("sendFeedback").className = "feedback";
+}
+
+/* ============================================================
+   ENVIO AO GOOGLE SHEETS
+   ============================================================ */
+$("sendBtn").addEventListener("click", async ()=>{
+  const url = $("sheetUrl").value.trim();
+  const fb = $("sendFeedback");
+
+  if(!url){
+    fb.textContent = "Informe a URL do Apps Script no campo de configuração.";
+    fb.className = "feedback err";
+    return;
+  }
+  if(state.wrongLog.length === 0){
+    fb.textContent = "Não há erros para enviar.";
+    fb.className = "feedback err";
+    return;
+  }
+
+  $("sendBtn").disabled = true;
+  fb.textContent = "Enviando...";
+  fb.className = "feedback";
+
+  const payload = {
+    level: state.level,
+    total_attempts: TOTAL_ATTEMPTS,
+    score: state.score,
+    wrongs: state.wrongLog
+  };
+
+  try{
+    // Apps Script precisa aceitar POST com Content-Type text/plain para evitar preflight CORS
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    fb.textContent = "✔ Enviado! (modo no-cors: sem confirmação do servidor)";
+    fb.className = "feedback ok";
+  } catch(err){
+    fb.textContent = "Erro ao enviar: " + err.message;
+    fb.className = "feedback err";
+  } finally {
+    $("sendBtn").disabled = false;
+  }
+});
+
+/* ============================================================
+   REINICIAR
+   ============================================================ */
+$("restartBtn").addEventListener("click", ()=>{
+  hide($("resultCard"));
+  show($("setupCard"));
+  $("startBtn").click();
+});
+</script>
 </body>
 </html>
