@@ -99,7 +99,7 @@
           <option value="hard">Difícil (radio com todas)</option>
         </select>
       </div>
-      <div style="flex:1; min-width:140px">
+      <div style="flex:1; min-width:140px; display:none"> <!-- Remover.o display:none futuramente -->
         <label for="sheetUrl">URL do Apps Script (opcional)</label>
         <input type="url" id="sheetUrl" placeholder="https://script.google.com/...">
       </div>
@@ -140,7 +140,7 @@
       <div class="history-list" id="historyList"></div>
     </div>
     <button class="big" id="restartBtn" style="margin-top:16px">Jogar novamente</button>
-    <button class="ghost" id="sendBtn" style="width:100%;margin-top:10px">☁ Enviar erros ao Google Sheets</button>
+    <button class="ghost" id="sendBtn" style="display:none;width:100%;margin-top:10px">☁ Enviar erros ao Google Sheets</button>
     <div class="feedback" id="sendFeedback"></div>
   </div>
 </div>
